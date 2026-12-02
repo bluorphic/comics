@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLUORPHIC | Realistic Manga & Graphic Novels</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Splash Intro Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="logo-emblem">B</div>
+      <h1 class="splash-title">BLUORPHIC</h1>
+      <p class="splash-subtitle">REALISTIC HUMAN MANGA & GRAPHIC NOVEL UNIVERSE</p>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="nav-brand" id="home-btn">
+      <span class="brand-icon">◆</span>
+      <span class="brand-text">BLUORPHIC</span>
+    </div>
+    <div class="nav-controls">
+      <input type="text" id="search-input" placeholder="Search 300+ titles or characters..." />
+      <button id="back-to-genres-btn" class="btn-outline hidden">← All Genres</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- VIEW 1: Genre Selection Hub -->
+    <section id="genre-view" class="view-section">
+      <div class="hero-banner">
+        <h2>Explore 6 Worlds of Realistic Human Manga</h2>
+        <p>300 original series • 50+ volumes per genre • 50–60 illustrated story pages per comic</p>
+      </div>
+
+      <div id="genre-grid" class="genre-grid">
+        <!-- Populated dynamically by script.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: 50 Comics Grid for Selected Genre -->
+    <section id="comics-view" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <span class="badge" id="selected-genre-count">50 COMICS</span>
+          <h2 id="selected-genre-title">Genre Title</h2>
+          <p id="selected-genre-desc">Genre description goes here.</p>
+        </div>
+      </div>
+
+      <div id="comics-grid" class="comics-grid">
+        <!-- 50 comics populated dynamically by script.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VIEW 3: Full-Screen 50-60 Page Manga Reader Modal -->
+  <div id="reader-modal" class="reader-modal hidden">
+    <div class="reader-topbar">
+      <div class="reader-info">
+        <button id="close-reader-btn" class="btn-close">✕ Close Comic</button>
+        <div>
+          <h3 id="reader-comic-title">Comic Title</h3>
+          <span id="reader-chapter-arc" class="arc-tag">Act I: The Awakening</span>
+        </div>
+      </div>
+
+      <div class="reader-pagination">
+        <button id="prev-page-btn" class="btn-nav">◀ Prev Page</button>
+        <div class="page-selector-wrap">
+          <span>Page</span>
+          <select id="page-select"></select>
+          <span id="total-pages-label">of 55</span>
+        </div>
+        <button id="next-page-btn" class="btn-nav">Next Page ▶</button>
+      </div>
+    </div>
+
+    <!-- Manga Page Canvas -->
+    <div class="reader-stage">
+      <div class="manga-page-sheet" id="manga-page-sheet">
+        <!-- Dynamic Manga Panels + Realistic Human Characters + Dialogue -->
+      </div>
+    </div>
+
+    <!-- Cast Bar -->
+    <div class="reader-cast-bar" id="reader-cast-bar">
+      <!-- Active characters on this page -->
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 BLUORPHIC COMICS • Realistic Human Manga Edition</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
