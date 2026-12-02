@@ -1,295 +1,459 @@
-const CATS = [
-  { n: "Superhero & Action/Adventure", h: 10, a: ["Crimson", "Iron", "Storm", "Shadow", "Rising", "Final", "Silent", "Burning", "Steel", "Thunder"], b: ["Guardian", "Vanguard", "Strike Force", "Blade", "Legion"] },
-  { n: "Science Fiction & Fantasy", h: 150, a: ["Neon", "Lost", "Eternal", "Starlit", "Quantum", "Forgotten", "Hollow", "Astral", "Ember", "Crystal"], b: ["Kingdom", "Frontier", "Dragon Gate", "Orbit", "Chronicle"] },
-  { n: "Horror, Thriller & Mystery/Crime", h: 280, a: ["Midnight", "Whispering", "Cold", "Vanishing", "Black", "Dead", "Broken", "Pale", "Locked", "Hidden"], b: ["Manor", "Case File", "Witness", "Alley", "Lullaby"] },
-  { n: "Comedy, Humor & Slice of Life", h: 45, a: ["Lucky", "Sleepy", "Noisy", "Sunny", "Clumsy", "Cozy", "Awkward", "Lazy", "Happy", "Tiny"], b: ["Café", "Roommates", "Club", "Weekend", "Neighbors"] },
-  { n: "Non-Fiction & Autobiographical", h: 200, a: ["My", "Our", "Her", "His", "A Doctor’s", "A Farmer’s", "A Runner’s", "A Teacher’s", "An Immigrant’s", "A Pilot’s"], b: ["First Year", "Long Road", "Diary", "True Story", "Journey"] },
-  { n: "Romance & Drama", h: 330, a: ["Last", "Secret", "Gentle", "Summer", "Winter", "Promised", "Distant", "Quiet", "Blooming", "Second"], b: ["Letter", "Confession", "Train Home", "Spring", "Heartbeat"] }
-];
+// ============================================================================
+// BLUORPHIC ENGINE: 6 Genres x 50 Comics (300 Total) x 50-60 Unique Pages Each
+// ============================================================================
 
-const rng = s => () => {
-  s |= 0;
-  s = s + 0x6D2B79F5 | 0;
-  let t = Math.imul(s ^ s >>> 15, 1 | s);
-  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+// OPTIONAL: Add your own custom realistic human manga image paths/URLs here!
+// Format: "genreId-comicNumber": "images/your-custom-cover.jpg"
+const CUSTOM_COMIC_ART = {
+  // Example: "superhero-1": "images/kael-vance.jpg"
 };
 
-CATS.forEach((c, ci) => {
-  c.comics = Array.from({ length: 50 }, (_, i) => ({
-    id: ci * 50 + i,
-    title: c.a[i % 10] + " " + c.b[Math.floor(i / 10)],
-    pages: 50 + ((i * 7 + ci * 3) % 11),
-    h: (c.h + i * 6) % 360,
-    cat: ci
-  }));
+// Curated Realistic Human Portrait & Cinematic Scene Library (for immediate live visuals)
+const REALISTIC_HUMAN_PORTRAITS = {
+  superhero: [
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80"
+  ],
+  scifi: [
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1504257432389-52343af06ae3?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80"
+  ],
+  horror: [
+    "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=800&q=80"
+  ],
+  comedy: [
+    "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1517365830460-955ce3ccd263?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=800&q=80"
+  ],
+  nonfiction: [
+    "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80"
+  ],
+  romance: [
+    "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+  ]
+};
+
+// 6 Exact Genres Requested
+const GENRES = [
+  {
+    id: "superhero",
+    name: "Superhero & Action/Adventure",
+    description: "Ordinary humans pushed beyond physical limits, vigilante protectors, and high-stakes urban battles rendered in realistic manga style.",
+    banner: REALISTIC_HUMAN_PORTRAITS.superhero[0],
+    titleAdj: ["Cobalt", "Azure", "Iron", "Vanguard", "Apex", "Solar", "Shadow", "Titan", "Aero", "Storm"],
+    titleNoun: ["Sentinel", "Protocol", "Pulse", "Breaker", "Horizon", "Strider", "Shield", "Ascendant", "Vigil", "Phantom"],
+    locations: ["Neo-Harbor Spire", "Sector 9 Rooftops", "The Aegis Subway", "Cobalt Bay Bridge", "Helios Reactor"],
+    conflicts: ["stopping a kinetic meltdown", "exposing a corrupt defense syndicate", "mastering volatile bio-electric powers", "rescuing hostages from an orbital elevator"],
+    sfx: ["KRAAAK!", "WHOOSH!", "SHING!", "BOOM!", "ZAP!"]
+  },
+  {
+    id: "scifi",
+    name: "Science Fiction & Fantasy",
+    description: "Deep-space expeditions, cybernetic human memories, and ancient arcane bloodlines colliding across photorealistic worlds.",
+    banner: REALISTIC_HUMAN_PORTRAITS.scifi[0],
+    titleAdj: ["Astral", "Quantum", "Chrono", "Aether", "Cyber", "Void", "Starlight", "Obsidian", "Nebula", "Runic"],
+    titleNoun: ["Odyssey", "Drifter", "Archive", "Covenant", "Relic", "Citadel", "Singularity", "Alchemy", "Gate", "Empire"],
+    locations: ["Europa Ice Station", "The Astral Citadel", "New Kyoto Sub-Level", "Sunken Library of Oakhaven", "Starship Hyperion"],
+    conflicts: ["decoding an ancient star-map", "preventing a timeline collapse", "awakening a dormant bloodline seal", "surviving on a terraformed frontier moon"],
+    sfx: ["VWOOM!", "BZZZT!", "KRA-THOOM!", "SHIMMER!", "PULSE!"]
+  },
+  {
+    id: "horror",
+    name: "Horror, Thriller & Mystery/Crime",
+    description: "Psychological cat-and-mouse investigations, locked-room murders, and eerie paranormal phenomena haunting real people.",
+    banner: REALISTIC_HUMAN_PORTRAITS.horror[0],
+    titleAdj: ["Silent", "Crimson", "Midnight", "Hollow", "Whispers of", "Broken", "Vanishing", "Cold", "Grim", "Pale"],
+    titleNoun: ["Alibi", "Witness", "Manor", "Precinct", "Mirror", "Signal", "Trace", "Asylum", "Cipher", "Dossier"],
+    locations: ["Blackwood Forensic Lab", "Pier 14 Fog Docks", "St. Jude Abandoned Ward", "The Glass Penthouse", "Rain-Soaked 4th Street"],
+    conflicts: ["unmasking a serial copycat", "surviving 72 hours inside a sealed estate", "tracing an untraceable dark-web broadcast", "solving a 20-year-old cold case"],
+    sfx: ["CREEEAK!", "THUMP-THUMP!", "CLICK!", "GASP!", "SHATTER!"]
+  },
+  {
+    id: "comedy",
+    name: "Comedy, Humor & Slice of Life",
+    description: "Heartwarming everyday friendships, chaotic apartment roommates, culinary rivalries, and relatable human misadventures.",
+    banner: REALISTIC_HUMAN_PORTRAITS.comedy[0],
+    titleAdj: ["Overtime", "Sunny", "Chaotic", "Late-Night", "Accidentally", "Corner", "Broke", "Espresso", "Weekend", "Second-Hand"],
+    titleNoun: ["Ramen", "Roommates", "Bookshop", "Train", "Bakery", "Club", "Dilemma", "Playlist", "Studio", "Neighbors"],
+    locations: ["Bluebird Corner Café", "Apartment 4B", "Downtown Night Market", "24-Hour Laundromat", "Riverside Art College"],
+    conflicts: ["saving a family ramen shop from closure", "surviving a disastrous group vacation", "winning an amateur neighborhood cook-off", "hiding a stray dog from a strict landlord"],
+    sfx: ["HAHAHA!", "SIZZLE!", "SPLASH!", "DING!", "CRASH!"]
+  },
+  {
+    id: "nonfiction",
+    name: "Non-Fiction & Autobiographical",
+    description: "True-to-life journeys of resilience, investigative journalism, medical breakthroughs, and deeply personal human memoirs.",
+    banner: REALISTIC_HUMAN_PORTRAITS.nonfiction[0],
+    titleAdj: ["Unwritten", "True", "Beyond", "Quiet", "First", "Unbroken", "Voices of", "Lines of", "Living", "Paper"],
+    titleNoun: ["Memoir", "Horizon", "Dispatch", "Testimony", "Footsteps", "Journal", "Roots", "Bridges", "Truth", "Canvas"],
+    locations: ["Metro Newsroom", "Himalayan Base Camp", "City General ER", "The Old Printing Press", "Harbor Immigration Pier"],
+    conflicts: ["publishing an exposé against corporate pressure", "rebuilding life after moving to a new country", "documenting frontline emergency doctors", "tracing three generations of family letters"],
+    sfx: ["TAP-TAP!", "FLIP!", "RUSTLE!", "CLICK!", "ECHO!"]
+  },
+  {
+    id: "romance",
+    name: "Romance & Drama",
+    description: "Second-chance encounters, unspoken confessions, artistic ambition, and emotional crossroads with lifelike human expression.",
+    banner: REALISTIC_HUMAN_PORTRAITS.romance[0],
+    titleAdj: ["Rainy", "Velvet", "Autumn", "Unspoken", "Blue", "Golden", "Distant", "Fading", "Secret", "Last"],
+    titleNoun: ["Letters", "Symphony", "Promenade", "Promise", "Seasons", "Nocturne", "Heartbeats", "Encore", "Tide", "Serenade"],
+    locations: ["Conservatory Concert Hall", "Kyoto Autumn Bridge", "Observatory Hill", "Rainy Train Platform", "Botanical Glasshouse"],
+    conflicts: ["reuniting after seven years apart", "choosing between a world tour and true love", "writing anonymous letters through a shared library book", "healing old family rivalries"],
+    sfx: ["BADUMP!", "DRIP-DROP!", "SWISH!", "SIGH...", "CHIME!"]
+  }
+];
+
+// Realistic Human Character Name Pools (Multi-character casts)
+const FIRST_NAMES = [
+  "Kael", "Elena", "Marcus", "Sora", "Dante", "Maya", "Julian", "Hana", "Liam", "Nadia",
+  "Devon", "Clara", "Rohan", "Tessa", "Kenji", "Amara", "Victor", "Linnea", "Mateo", "Zoe",
+  "Adrian", "Mei", "Tariq", "Iris", "Noah", "Freya", "Caleb", "Yuki", "Damon", "selena"
+];
+const LAST_NAMES = [
+  "Vance", "Mercer", "Takahashi", "Moreau", "Sato", "Sterling", "Reyes", "Kowalski", "Nair", "Bennett",
+  "Lindqvist", "Castillo", "Sinclair", "Park", "Alvarez", "Cross", "Hayashi", "Okafor", "Volkov", "Chen"
+];
+const ROLES = [
+  "Protagonist", "Tactical Partner", "Rival / Foil", "Mentor", "Lead Investigator", "Confidant"
+];
+
+// Generate 50 Unique Comics per Genre (300 Total)
+const COMIC_DATABASE = {};
+
+function buildCast(genreId, seed) {
+  const portraits = REALISTIC_HUMAN_PORTRAITS[genreId];
+  const castSize = 4 + (seed % 3); // 4 to 6 distinct realistic human characters per comic
+  const cast = [];
+  for (let i = 0; i < castSize; i++) {
+    const fName = FIRST_NAMES[(seed * 3 + i * 7) % FIRST_NAMES.length];
+    const lName = LAST_NAMES[(seed * 5 + i * 11) % LAST_NAMES.length];
+    cast.push({
+      name: `${fName} ${lName}`, role: ROLES[i \% ROLES.length], avatar: portraits[(seed + i) \% portraits.length] }); } return cast; }  GENRES.forEach((genre, gIdx) => { COMIC_DATABASE[genre.id] = []; for (let i = 1; i <= 50; i++) { const adj = genre.titleAdj[(i - 1) \% genre.titleAdj.length]; const noun = genre.titleNoun[Math.floor((i - 1) / 5) \% genre.titleNoun.length]; const subTag = i > 10 ? ` Vol. ${Math.ceil(i / 10)}` : "";
+    const uniqueTitle = `${adj}${noun}${subTag}: Episode${i}`;
+
+    const totalPages = 50 + ((i * 3 + gIdx) % 11); // Strictly 50 to 60 pages!
+    const cast = buildCast(genre.id, i + gIdx * 50);
+    const location = genre.locations[(i + gIdx) % genre.locations.length];
+    const conflict = genre.conflicts[(i * 2 + gIdx) % genre.conflicts.length];
+
+    const customKey = `${genre.id}-${i}`;
+    const coverImg = CUSTOM_COMIC_ART[customKey] || cast[0].avatar;
+
+    COMIC_DATABASE[genre.id].push({
+      id: customKey,
+      number: i,
+      genreId: genre.id,
+      genreName: genre.name,
+      title: uniqueTitle,
+      totalPages,
+      cover: coverImg,
+      cast,
+      location,
+      conflict,
+      synopsis: `Set in ${location}, ${cast[0].name} and${cast[1].name} are thrust into ${conflict}. A ${totalPages}-page realistic manga drama.`
+    });
+  }
 });
 
-const LAY = [
-  ["1fr 1fr", "1.2fr 1fr .8fr", "'a a' 'b c' 'd d'"],
-  ["1fr", "1fr 1fr 1fr", "'a' 'b' 'c'"],
-  ["1fr 1fr", "1fr 1fr 1fr", "'a b' 'c c' 'd e'"],
-  ["1fr 1fr", "1.4fr 1fr", "'a b' 'c c'"]
-];
+// ============================================================================
+// NON-REPEATING 50-60 PAGE STORY GENERATOR FOR EACH COMIC
+// ============================================================================
+function generateUniquePageContent(comic, pageNum) {
+  const total = comic.totalPages;
+  const cast = comic.cast;
+  const c1 = cast[pageNum % cast.length];
+  const c2 = cast[(pageNum + 1) % cast.length];
+  const c3 = cast[(pageNum + 2) % cast.length];
+  const genreObj = GENRES.find(g => g.id === comic.genreId);
+  const sfx = genreObj.sfx[(pageNum + comic.number) % genreObj.sfx.length];
 
-const app = document.getElementById("app");
-const NM = ["Akira", "Hana", "Ren", "Yuki", "Kaito", "Mei", "Sora", "Aoi", "Daichi", "Rin", "Haru", "Emi"];
-const HC = ["#1a1411", "#3b2a1e", "#6b4423", "#a8793f", "#c9a56a", "#7d7d80", "#8a3b20"];
-const SK = ["#f6d5bd", "#e8b998", "#c98f66", "#8d5a3b", "#5e3b26"];
-const CL = ["#2f4a6b", "#7a2f3a", "#2f5b4a", "#8a6a3a", "#4a4a5a", "#1f1f24"];
-const SKY = [
-  ["#ff9a3c", "#3a1c71"],
-  ["#0b1a4a", "#6b3fa0"],
-  ["#0a0a14", "#2a2440"],
-  ["#ffe9b8", "#ffb88c"],
-  ["#8fd3ff", "#e8f6ff"],
-  ["#ffc2d8", "#ff8fa3"]
-];
+  // 5 Distinct Story Acts across pages 1 to 60 so the plot progresses naturally
+  let actName = "";
+  let beat1 = "";
+  let beat2 = "";
+  let beat3 = "";
 
-const ACTS = [
-  "Opening & Everyday Life",
-  "The Turning Point",
-  "Rising Stakes & Secrets",
-  "The Climax",
-  "Aftermath & Resolution"
-];
-
-const GENRE_BEATS = [
-  [
-    "{a} keeps watch over the lower districts while {b} tracks unusual power surges.",
-    "An alarm sounds across the harbor as {t} threatens the city grid.",
-    "{c} shares intel from the archives while {d} warns of a trap.",
-    "At daybreak, {a} and {b} confront the threat head-on.",
-    "The skyline calms, and {a} vows to guard tomorrow."
-  ],
-  [
-    "Beyond the outer rim, {a} and {b} chart drifting sky-stones near {t}.",
-    "A resonant signal pulls {b} toward an uncharted threshold.",
-    "{c} deciphers old star-maps while {d} tests the rift stabilizer.",
-    "Inside {t}, time folds as {a} reaches for the core.",
-    "With balance restored, {a} and {b} set course for new horizons."
-  ],
-  [
-    "Rain-slicked streets hide old secrets tied to {t}.",
-    "A missing ledger points {a} and {b} toward a locked estate.",
-    "{c} uncovers a contradictory alibi while {d} spots someone watching.",
-    "Cornered in the dark, the truth behind {t} finally surfaces.",
-    "The case closes on paper, though one last clue lingers."
-  ],
-  [
-    "A quiet week turns chaotic when {b} brings {t} into the routine.",
-    "A harmless shortcut spirals into a neighborhood-wide mix-up.",
-    "{c} tries to keep score while {d} makes a bold suggestion.",
-    "Everything comes to a head during the big community event.",
-    "Laughter clears the air, and the crew plans round two."
-  ],
-  [
-    "{a} reflects on the early days that shaped {t}.",
-    "An unexpected setback tests {a} and {b} right at the start.",
-    "{c} offers steady guidance while {d} brings a fresh perspective.",
-    "Facing the hardest milestone yet, {a} pushes past every doubt.",
-    "Looking back, every detour added meaning to {t}."
-  ],
-  [
-    "A chance meeting sets {a} and {b} on a path shaped by {t}.",
-    "Unspoken words create distance just as plans begin to shift.",
-    "{c} encourages honesty while {d} helps clear the air.",
-    "Under changing skies, {a} and {b} finally say what matters.",
-    "A new chapter begins with quiet hope and clarity."
-  ]
-];
-
-const LINE_POOL = [
-  ["{a}: Something feels different about {t} today.", "{b}: Keep your guard up, {a}.", "{c}: I mapped the route ahead.", "{d}: Don't look back now."],
-  ["{b}: Look there—we can't ignore this.", "{a}: Then we move together.", "{d}: That wasn't part of the plan.", "{c}: Stay close and watch the timing."],
-  ["{c}: Every piece connects back to {t}.", "{d}: Are you sure about that?", "{a}: There's only one way to find out.", "{b}: I'm right behind you."],
-  ["{a}: This is where we finish it!", "{b}: On your mark, {a}!", "{d}: Hold steady—almost there!", "{c}: We've got this covered."],
-  ["{b}: We actually pulled it off.", "{a}: Better than we expected.", "{c}: Not a bad ending at all.", "{d}: Same time next week?"]
-];
-
-let gid = 0;
-
-const fill = (s, cs, m) => s
-  .replace(/\{a\}/g, cs.a.n)
-  .replace(/\{b\}/g, cs.b.n)
-  .replace(/\{c\}/g, cs.c.n)
-  .replace(/\{d\}/g, cs.d.n)
-  .replace(/\{t\}/g, m.title);
-
-function cast(m) {
-  const r = rng(m.id + 7);
-  const pk = a => a[Math.floor(r() * a.length)];
-  const mk = () => ({
-    n: pk(NM),
-    hair: pk(HC),
-    skin: pk(SK),
-    cl: pk(CL),
-    st: Math.floor(r() * 4),
-    gl: r() < 0.25,
-    bd: r() < 0.3,
-    ag: r() < 0.3,
-    eye: pk(["#3b2a1e", "#5a3825", "#4a6b8a", "#4f6b45"])
-  });
-  const a = mk(), b = mk(), c = mk(), d = mk();
-  [b, c, d].forEach(x => {
-    while ([a, b, c, d].some(y => y !== x && y.n === x.n)) x.n = pk(NM);
-  });
-  return { a, b, c, d };
-}
-
-const SC = [
-  r => {
-    let s = "";
-    for (let i = 0; i < 7; i++) {
-      const h = 40 + r() * 80;
-      s += `<rect x="${i * 30 - 5}" y="${200 - h}" width="26" height="${h}" fill="#1a1230" opacity=".85"/>`;
-    }
-    return s;
-  },
-  r => {
-    let s = "";
-    for (let i = 0; i < 25; i++) s += `<circle cx="${r() * 200}" cy="${r() * 120}" r="${r() * 1.6 + 0.4}" fill="#fff"/>`;
-    return s + `<circle cx="150" cy="50" r="28" fill="#e8b6ff"/><ellipse cx="150" cy="50" rx="46" ry="8" fill="none" stroke="#fff" stroke-width="2"/>`;
-  },
-  r => `<circle cx="${60 + r() * 80}" cy="45" r="26" fill="#f2f0d8"/><path d="M20 200L28 110L24 90M28 110L45 95M180 200L172 120L180 95M172 120L155 105" stroke="#000" stroke-width="5" fill="none"/><ellipse cx="100" cy="190" rx="130" ry="20" fill="#fff" opacity=".12"/>`,
-  r => `<rect x="110" y="30" width="70" height="70" fill="#bfe6ff" stroke="#6b4a2f" stroke-width="5"/><path d="M145 30V100M110 65H180" stroke="#6b4a2f" stroke-width="3"/><rect y="165" width="200" height="35" fill="#a8743f"/><circle cx="25" cy="150" r="14" fill="#3c9a50"/>`,
-  r => `<circle cx="${40 + r() * 120}" cy="45" r="22" fill="#fff6a8"/><path d="M0 150Q50 110 100 145T200 130V200H0Z" fill="#4fae6a"/>`,
-  r => {
-    let s = "";
-    for (let i = 0; i < 14; i++) s += `<circle cx="${r() * 200}" cy="${r() * 180}" r="${2 + r() * 3}" fill="#fff" opacity=".85"/>`;
-    return s + `<path d="M0 30Q60 50 120 20T200 40" stroke="#6b3b2a" stroke-width="6" fill="none"/>`;
+  if (pageNum <= 12) {
+    actName = "Act I: The Inciting Spark";
+    beat1 = `Page ${pageNum} •${comic.location}. ${c1.name} notices the first warning signs while${comic.conflict}.`;
+    beat2 = `"Look closely at the evidence, ${c2.name}. None of this happened by coincidence—someone planned every move."`;
+    beat3 = `"Then we don't have time to hesitate. Let's bring ${c3.name} in before the trail goes cold!"`;
+  } else if (pageNum <= 25) {
+    actName = "Act II: Rising Tension & Secrets";
+    beat1 = `Page ${pageNum} • Deeper inside ${comic.location}, hidden motives surface between ${c2.name} and${c3.name}.`;
+    beat2 = `"I kept this file hidden to protect you, ${c1.name}, but${comic.conflict} is bigger than both of us."`;
+    beat3 = `"No more secrets between us! From this page forward, we face the truth together."`;
+  } else if (pageNum <= 38) {
+    actName = "Act III: The Turning Point";
+    beat1 = `Page ${pageNum} • A sudden ambush at ${comic.location} forces${c1.name} to make an impossible split-second choice.`;
+    beat2 = `"Hold the perimeter, ${c3.name}! If we lose ground right now, everything we fought for collapses!"`;
+    beat3 = `"I won't back down—not when we are finally close to ${comic.conflict}!"`; } else if (pageNum <= 50) { actName = "Act IV: The Final Climax"; beat1 = `Page ${pageNum} • All ${cast.length} allies converge at the heart of${comic.location} for the decisive confrontation.`;
+    beat2 = `"This ends tonight! Every choice led us directly to this exact moment, ${c2.name}!"`;
+    beat3 = `"Give it everything you have! One final push will break through their defenses!"`;
+  } else {
+    actName = "Act V: Aftermath & New Horizon";
+    beat1 = `Page ${pageNum} of${total} • Dawn breaks over ${comic.location} as the dust finally settles.`;
+    beat2 = `"We actually made it through ${comic.conflict}... I can hardly believe it's over,${c1.name}."`;
+    beat3 = `"One chapter closes today, ${c3.name}, but our real journey is only just beginning."`;
   }
-];
 
-const sh = (h, f) => "#" + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(h.substr(i, 2), 16) * f)).toString(16).padStart(2, "0")).join("");
-
-function person(x, y, sc, c, mood, flip) {
-  const B = [[13, 12], [11, 14], [9, 9], [14, 11]][mood];
-  const M = ["M-6 43Q0 46 6 43", "M-6 43.5L6 43.5", "M-5 42Q0 52 5 42Z", "M-6 45Q0 41 6 45"][mood];
-  const H = c.hair, K = c.skin, D = sh(K, 0.6);
-  const uid = "p" + (gid++);
-  const kid = "k" + uid, hid = "h" + uid;
-  const lip = sh(K, 0.8).replace(/^#(..)(..)(..)$/, (a, r, g, b) => "#" + Math.min(255, parseInt(r, 16) + 40).toString(16).padStart(2, "0") + g + b);
-  const e = ex => `<path d="M${ex - 7.5} 24.5Q${ex} 18.5 ${ex + 7.5} 24.5Q${ex} 28.5 ${ex - 7.5} 24.5Z" fill="#f1ecea"/><circle cx="${ex}" cy="23.8" r="3.6" fill="${c.eye}" stroke="${sh(c.eye, 0.5)}" stroke-width=".6"/><circle cx="${ex}" cy="23.8" r="1.5" fill="#000"/><circle cx="${ex + 1.1}" cy="22.7" r=".9" fill="#fff"/><path d="M${ex - 8} 24Q${ex} 17 ${ex + 8} 24" stroke="#1a1210" stroke-width="1.8" fill="none"/><path d="M${ex - 6} 20.5Q${ex} 17.5 ${ex + 6} 20.5" stroke="${D}" stroke-width=".8" fill="none"/><path d="M${ex - 6} 27Q${ex} 29.5 ${ex + 6} 27" stroke="${D}" stroke-width=".6" fill="none" opacity=".6"/>`;
-  const top = c.st == 2 ? "M-23 20Q-28 -15 2 -14Q28 -12 22 18Q16 0 4 -2Q-10 4 -23 20Z" : "M-22 18Q-27 -14 0 -13Q27 -14 22 18Q20 6 10 1Q-4 7 -22 18Z";
-  const back = c.st == 1 ? `<path d="M-25 10Q-30 50 -22 78L-8 60L8 60L22 78Q30 50 25 10Q0 -16 -25 10Z" fill="url(#${hid})" stroke="#111" stroke-width="1.2"/>` : "";
-  const bun = c.st == 3 ? `<circle cx="0" cy="-14" r="9" fill="url(#${hid})" stroke="#111" stroke-width="1.2"/>` : "";
-  return `<g transform="translate(${x} ${y}) scale(${flip ? -sc : sc} ${sc})"><radialGradient id="${kid}" cx=".4" cy=".38" r=".75"><stop offset="0" stop-color="${sh(K, 1.07)}"/><stop offset=".6" stop-color="${K}"/><stop offset="1" stop-color="${sh(K, 0.72)}"/></radialGradient><linearGradient id="${hid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sh(H, 1.6)}"/><stop offset=".5" stop-color="${H}"/><stop offset="1" stop-color="${sh(H, 0.6)}"/></linearGradient>${back}<path d="M-34 92Q-36 62 -14 55L0 62L14 55Q36 62 34 92Z" fill="${c.cl}" stroke="#111" stroke-width="1.6"/><path d="M-20 66Q-26 80 -26 92" stroke="#fff" stroke-opacity=".12" stroke-width="3" fill="none"/><path d="M14 56Q34 64 34 92L22 92Q26 70 14 56Z" fill="#000" opacity=".2"/><path d="M-8 40L-9 57L0 64L9 57L8 40Z" fill="url(#${kid})" stroke="#111" stroke-width="1.2"/><path d="M-14 55L-4 60L-10 70ZM14 55L4 60L10 70Z" fill="${sh(c.cl, 1.3)}" stroke="#111" stroke-width="1"/><path d="M-9 46Q0 56 9 46L8 40L-8 40Z" fill="#000" opacity=".22"/><ellipse cx="-21" cy="24" rx="3" ry="5" fill="url(#${kid})" stroke="#2a1a14" stroke-width="1"/><ellipse cx="21" cy="24" rx="3" ry="5" fill="url(#${kid})" stroke="#2a1a14" stroke-width="1"/><path d="M-21 14Q-22 -6 0 -6Q22 -6 21 14Q21 30 13 40Q6 47 0 47Q-6 47 -13 40Q-21 30 -21 14Z" fill="url(#${kid})" stroke="#2a1a14" stroke-width="1.4"/><path d="M8 -4Q22 6 20 28Q16 44 2 47Q13 36 12 22Z" fill="#000" opacity=".1"/><ellipse cx="-12" cy="33" rx="6" ry="4" fill="#d9776f" opacity=".14"/><ellipse cx="12" cy="33" rx="6" ry="4" fill="#d9776f" opacity=".14"/>${e(-9)}${e(9)}<path d="M-17 ${B[0]}Q-11 ${B[0] - 3} -5 ${B[1]}M17 ${B[0]}Q11 ${B[0] - 3} 5 ${B[1]}" stroke="${sh(H, 0.9)}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-1 22Q-3 30 -4 34Q0 38 4 34Q3 32 2 30" stroke="${D}" stroke-width="1.1" fill="none"/><path d="M3 24Q6 32 4 35Q1 36 2 30Z" fill="#000" opacity=".07"/><ellipse cx="-2.2" cy="35.5" rx="1.1" ry=".7" fill="${D}"/><ellipse cx="2.2" cy="35.5" rx="1.1" ry=".7" fill="${D}"/>${mood == 2 ? "" : `<path d="M-5.5 43.5Q0 48 5.5 43.5Q0 45 -5.5 43.5Z" fill="${lip}" opacity=".85"/>`}<path d="${M}" stroke="#6a2f33" stroke-width="1.4" fill="${mood == 2 ? "#5a1a24" : "none"}"/><path d="${top}" fill="url(#${hid})" stroke="#111" stroke-width="1.2"/><path d="M-14 -8Q-4 0 -2 10M0 -12Q6 0 6 8M12 -8Q16 0 14 10" stroke="${sh(H, 1.8)}" stroke-opacity=".35" stroke-width=".9" fill="none"/>${bun}${c.gl ? `<g fill="none" stroke="#222" stroke-width="1.3"><rect x="-16" y="19" width="13" height="10" rx="3"/><rect x="3" y="19" width="13" height="10" rx="3"/><path d="M-3 23H3"/></g>` : ""}${c.bd && c.st != 1 && c.st != 3 ? `<path d="M-17 30Q-14 46 0 49Q14 46 17 30Q12 38 0 38Q-12 38 -17 30Z" fill="${H}" opacity=".55"/>` : ""}${c.ag ? `<path d="M-12 10Q0 7 12 10M-9 18Q-14 20 -12 22M9 18Q14 20 12 22" stroke="${D}" stroke-width=".7" fill="none" opacity=".7"/>` : ""}</g>`;
+  return {
+    actName,
+    panels: [
+      {
+        wide: true,
+        character: c1,
+        narration: beat1,
+        dialogue: beat2,
+        sfx
+      },
+      {
+        wide: false,
+        character: c2,
+        narration: `Scene ${pageNum}B • Close-Up`, dialogue: beat3, sfx: "" }, { wide: false, character: c3, narration: `Scene ${pageNum}C • Counter-Reaction`,
+        dialogue: `"Stay sharp, ${c1.name}—every second counts on Page${pageNum}!"`,
+        sfx: ""
+      }
+    ]
+  };
 }
 
-function panelSvg(cs, g, r, mood, flip, shot, fx) {
-  const uid = "s" + (gid++);
-  const id = "g" + uid, bl = "b" + uid, vg = "v" + uid;
-  const [c1, c2] = SKY[g], shv = shot ?? r();
-  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><filter id="${bl}"><feGaussianBlur stdDeviation="1.6"/></filter><radialGradient id="${vg}" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs><rect width="200" height="200" fill="url(#${id})"/><g filter="url(#${bl})">${SC[g](r)}</g>`;
-  if (fx) {
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * 6.283;
-      s += `<line x1="${100 + Math.cos(a) * 60}" y1="${100 + Math.sin(a) * 60}" x2="${100 + Math.cos(a) * 160}" y2="${100 + Math.sin(a) * 160}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
-    }
-  }
-  const P = [cs.a, cs.b, cs.c, cs.d];
-  const i1 = Math.floor(r() * 4), i2 = (i1 + 1 + Math.floor(r() * 3)) % 4;
-  const A = P[i1], Bc = P[i2];
-  if (shv < 0.4) s += person(100, 60, 1.5, A, mood, flip);
-  else if (shv < 0.75) s += person(58, 80, 1, A, mood, false) + person(142, 80, 1, Bc, mood, true);
-  else s += person(45, 115, 0.6, A, mood, false) + person(100, 115, 0.6, Bc, mood, false) + person(155, 115, 0.6, P[[0, 1, 2, 3].find(x => x != i1 && x != i2)], mood, true);
-  return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice">${s}<rect width="200" height="200" fill="url(#${vg})"/></svg>`;
-}
+// ============================================================================
+// UI NAVIGATION & RENDERING LOGIC
+// ============================================================================
+const splashScreen = document.getElementById("splash-screen");
+const genreView = document.getElementById("genre-view");
+const comicsView = document.getElementById("comics-view");
+const genreGrid = document.getElementById("genre-grid");
+const comicsGrid = document.getElementById("comics-grid");
+const backBtn = document.getElementById("back-to-genres-btn");
+const homeBtn = document.getElementById("home-btn");
+const searchInput = document.getElementById("search-input");
 
-function coverSvg(m) {
-  const r = rng(m.id + 3);
-  return panelSvg(cast(m), m.cat, r, r() < 0.5 ? 0 : 2, false, 0.1, true);
-}
+const readerModal = document.getElementById("reader-modal");
+const closeReaderBtn = document.getElementById("close-reader-btn");
+const prevPageBtn = document.getElementById("prev-page-btn");
+const nextPageBtn = document.getElementById("next-page-btn");
+const pageSelect = document.getElementById("page-select");
+const totalPagesLabel = document.getElementById("total-pages-label");
+const mangaPageSheet = document.getElementById("manga-page-sheet");
+const readerCastBar = document.getElementById("reader-cast-bar");
 
-function buildStory(m, cs) {
-  const g = m.cat;
-  const beats = GENRE_BEATS[g];
-  const premise = `${fill(beats[0], cs, m)} ${fill(beats[4], cs, m)}`;
-  const pages = Array.from({ length: m.pages }, (_, p) => {
-    const st = Math.min(4, Math.floor((p / m.pages) * 5));
-    const act = ACTS[st];
-    const beat = fill(beats[st], cs, m);
-    const pool = LINE_POOL[st];
-    const lines = [
-      `Page ${p + 1} (${act}): ${beat}`,
-      fill(pool[(p) % pool.length], cs, m),
-      fill(pool[(p + 1) % pool.length], cs, m),
-      fill(pool[(p + 2) % pool.length], cs, m),
-      fill(pool[(p + 3) % pool.length], cs, m)
-    ];
-    return { lines, beat };
+let activeGenreId = null;
+let activeComic = null;
+let currentPage = 1;
+
+// Dismiss Bluorphic Splash Screen smoothly
+window.addEventListener("DOMContentLoaded", () => {
+  renderGenres();
+  setTimeout(() => {
+    splashScreen.classList.add("fade-out");
+  }, 1550);
+});
+
+function renderGenres() {
+  genreGrid.innerHTML = "";
+  GENRES.forEach((genre) => {
+    const card = document.createElement("div");
+    card.className = "genre-card";
+    card.innerHTML = `
+      <img src="${genre.banner}" alt="${genre.name}" class="genre-banner-img" loading="lazy" />
+      <div class="genre-card-body">
+        <span class="genre-pill">50 COMICS • 50–60 PAGES EACH</span>
+        <h3>${genre.name}</h3>
+        <p>${genre.description}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => openGenre(genre.id));
+    genreGrid.appendChild(card);
   });
-  return { premise, pages };
 }
 
-function lay(m, p) {
-  const r = rng(m.id * 100 + p);
-  const L = LAY[Math.floor(r() * LAY.length)];
-  return { r, L, names: [...new Set(L[2].split(/[\s']+/).filter(x => x.length === 1))] };
+function openGenre(genreId) {
+  activeGenreId = genreId;
+  const genre = GENRES.find(g => g.id === genreId);
+  const comics = COMIC_DATABASE[genreId];
+
+  document.getElementById("selected-genre-title").textContent = genre.name;
+  document.getElementById("selected-genre-desc").textContent = genre.description;
+  document.getElementById("selected-genre-count").textContent = `${comics.length} REALISTIC MANGA SERIES`;
+
+  renderComicsList(comics);
+
+  genreView.classList.add("hidden");
+  comicsView.classList.remove("hidden");
+  backBtn.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function home() {
-  app.innerHTML = `<h2>Choose your genre</h2><div class="grid">${CATS.map((c, i) => `<button class="cat raise" data-c="${i}"><h3>${c.n}</h3><small>${c.comics.length} comics</small></button>`).join("")}</div>`;
-  app.querySelectorAll(".cat").forEach(b => b.onclick = () => cat(+b.dataset.c));
-  scrollTo(0, 0);
+function renderComicsList(comics) {
+  comicsGrid.innerHTML = "";
+  comics.forEach((comic) => {
+    const card = document.createElement("div");
+    card.className = "comic-card";
+    card.innerHTML = `
+      <div class="comic-cover-wrap">
+        <img src="${comic.cover}" alt="${comic.title}" class="comic-cover-img" loading="lazy" />
+        <div class="manga-halftone-overlay"></div>
+        <span class="comic-vol-tag">#${comic.number}</span>
+        <span class="comic-page-badge">${comic.totalPages} Pages</span>
+      </div>
+      <div class="comic-info">
+        <div>
+          <h4>${comic.title}</h4>
+          <div class="comic-lead">Starring: ${comic.cast[0].name} &${comic.cast[1].name}</div>
+          <p class="comic-synopsis">${comic.synopsis}</p>
+        </div>
+      </div>
+    `;
+    card.addEventListener("click", () => openComicReader(comic));
+    comicsGrid.appendChild(card);
+  });
 }
 
-function cat(i) {
-  const c = CATS[i];
-  app.innerHTML = `<p><button class="btn" id="back">← Genres</button></p><h2>${c.n}</h2><div class="cgrid">${c.comics.map(m => `<button class="card raise" data-m="${m.id}"><div class="cover">${coverSvg(m)}<span>${m.title}</span></div><p>${m.pages} pages</p></button>`).join("")}</div>`;
-  document.getElementById("back").onclick = home;
-  app.querySelectorAll(".card").forEach(b => b.onclick = () => read(+b.dataset.m));
-  scrollTo(0, 0);
+function openComicReader(comic) {
+  activeComic = comic;
+  currentPage = 1;
+
+  document.getElementById("reader-comic-title").textContent = comic.title;
+  totalPagesLabel.textContent = `of ${comic.totalPages}`;  // Populate page dropdown (1 to 50-60) pageSelect.innerHTML = ""; for (let p = 1; p <= comic.totalPages; p++) { const opt = document.createElement("option"); opt.value = p; opt.textContent = p; pageSelect.appendChild(opt); }  // Render cast bar readerCastBar.innerHTML = `<strong>Cast (${comic.cast.length} Characters):</strong>`;
+  comic.cast.forEach(member => {
+    const chip = document.createElement("div");
+    chip.className = "cast-chip";
+    chip.innerHTML = `
+      <img src="${member.avatar}" alt="${member.name}" />
+      <span><strong>${member.name}</strong> (${member.role})</span>
+    `;
+    readerCastBar.appendChild(chip);
+  });
+
+  renderMangaPage();
+  readerModal.classList.remove("hidden");
 }
 
-function read(id) {
-  const m = CATS[Math.floor(id / 50)].comics[id % 50];
-  const g = m.cat;
-  const cs = cast(m);
-  const story = buildStory(m, cs);
-  let p = 0;
+function renderMangaPage() {
+  if (!activeComic) return;
+  const pageData = generateUniquePageContent(activeComic, currentPage);
 
-  app.innerHTML = `<p><button class="btn" id="back">← ${CATS[g].n}</button></p><h2>${m.title}</h2><div id="reader"><p class="syn" id="syn">${story.premise}</p><div id="pg"></div><div class="ctl"><button class="btn" id="pv">← Prev</button><span id="ct"></span><button class="btn" id="nx">Next →</button></div><p class="note" id="beat"></p></div>`;
-
-  const pg = document.getElementById("pg");
-  const ct = document.getElementById("ct");
-  const beatEl = document.getElementById("beat");
-  const pv = document.getElementById("pv");
-  const nx = document.getElementById("nx");
-
-  const draw = () => {
-    const { r, L, names } = lay(m, p);
-    const st = Math.min(4, Math.floor((p / m.pages) * 5));
-    const pageData = story.pages[p];
-    pg.innerHTML = `<div class="page" style="grid-template-columns:${L[0]};grid-template-rows:${L[1]};grid-template-areas:${L[2]}">${names.map((a, k) => {
-      const mood = r() < 0.3 ? Math.floor(r() * 4) : [0, 2, 3, 1, 0][st];
-      const txt = pageData.lines[k] || pageData.lines[pageData.lines.length - 1];
-      return `<div class="panel" style="grid-area:${a}">${panelSvg(cs, g, r, mood, r() < 0.5, undefined, st == 3)}<i class="${k ? "" : "nar"}">${txt}</i></div>`;
-    }).join("")}</div>`;
-    ct.textContent = `${p + 1} / ${m.pages}`;
-    beatEl.textContent = pageData.beat;
-  };
-
-  pv.onclick = () => { p = Math.max(0, p - 1); draw(); };
-  nx.onclick = () => { p = Math.min(m.pages - 1, p + 1); draw(); };
-  document.onkeydown = e => {
-    if (!document.getElementById("pg")) return;
-    if (e.key === "ArrowRight") nx.click();
-    if (e.key === "ArrowLeft") pv.click();
-  };
-  document.getElementById("back").onclick = () => cat(g);
-  draw();
-  scrollTo(0, 0);
+  document.getElementById("reader-chapter-arc").textContent =
+    `${pageData.actName} • Page ${currentPage} of ${activeComic.totalPages}`; pageSelect.value = currentPage;  prevPageBtn.disabled = currentPage <= 1; nextPageBtn.disabled = currentPage >= activeComic.totalPages;  mangaPageSheet.innerHTML = ""; pageData.panels.forEach(panel => { const panelEl = document.createElement("div"); panelEl.className = `manga-panel ${panel.wide ? "wide-panel" : ""}`;
+    panelEl.innerHTML = `
+      <img src="${panel.character.avatar}" alt="${panel.character.name}" class="panel-art" />
+      <div class="panel-screentone"></div>
+      <div class="narration-box">${panel.narration}</div>${panel.sfx ? `<div class="sfx-text">${panel.sfx}</div>` : ""}
+      <div class="speech-bubble">
+        <span class="speaker-name">${panel.character.name} •${panel.character.role}</span>
+        <p class="speech-text">${panel.dialogue}</p>
+      </div>
+    `;
+    mangaPageSheet.appendChild(panelEl);
+  });
 }
 
-document.getElementById("home").onclick = home;
-document.getElementById("theme").onclick = () => {
-  const d = document.documentElement;
-  const dk = matchMedia("(prefers-color-scheme:dark)").matches;
-  const cur = d.dataset.theme || (dk ? "dark" : "light");
-  d.dataset.theme = cur === "dark" ? "light" : "dark";
-};
+// Reader Controls
+prevPageBtn.addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderMangaPage();
+  }
+});
 
-home();
-setTimeout(() => document.getElementById("splash").classList.add("hide"), 2200);
+nextPageBtn.addEventListener("click", () => {
+  if (activeComic && currentPage < activeComic.totalPages) {
+    currentPage++;
+    renderMangaPage();
+  }
+});
+
+pageSelect.addEventListener("change", (e) => {
+  currentPage = parseInt(e.target.value, 10);
+  renderMangaPage();
+});
+
+closeReaderBtn.addEventListener("click", () => {
+  readerModal.classList.add("hidden");
+  activeComic = null;
+});
+
+// Keyboard Left/Right Arrow Support in Reader
+document.addEventListener("keydown", (e) => {
+  if (!activeComic) return;
+  if (e.key === "ArrowRight" && currentPage < activeComic.totalPages) {
+    currentPage++;
+    renderMangaPage();
+  } else if (e.key === "ArrowLeft" && currentPage > 1) {
+    currentPage--;
+    renderMangaPage();
+  } else if (e.key === "Escape") {
+    readerModal.classList.add("hidden");
+    activeComic = null;
+  }
+});
+
+// Navigation Back to Genres
+function goHome() {
+  activeGenreId = null;
+  searchInput.value = "";
+  comicsView.classList.add("hidden");
+  backBtn.classList.add("hidden");
+  genreView.classList.remove("hidden");
+}
+
+backBtn.addEventListener("click", goHome);
+homeBtn.addEventListener("click", goHome);
+
+// Live Search Across All 300 Comics & Characters
+searchInput.addEventListener("input", (e) => {
+  const query = e.target.value.trim().toLowerCase();
+  if (!query) {
+    if (activeGenreId) {
+      openGenre(activeGenreId);
+    } else {
+      goHome();
+    }
+    return;
+  }
+
+  const allComics = Object.values(COMIC_DATABASE).flat();
+  const filtered = allComics.filter(c =>
+    c.title.toLowerCase().includes(query) ||
+    c.genreName.toLowerCase().includes(query) ||
+    c.cast.some(member => member.name.toLowerCase().includes(query))
+  );
+
+  document.getElementById("selected-genre-title").textContent = `Search Results for "${e.target.value}"`;
+  document.getElementById("selected-genre-desc").textContent = `Showing matching realistic human manga series across all 6 Bluorphic genres.`;
+  document.getElementById("selected-genre-count").textContent = `${filtered.length} MATCHES FOUND`;
+
+  renderComicsList(filtered);
+  genreView.classList.add("hidden");
+  comicsView.classList.remove("hidden");
+  backBtn.classList.remove("hidden");
+});
