@@ -1,0 +1,80 @@
+/* ================= 4K ULTRA-HD ART CLARITY & STORY RECAP BAR ================= */
+.genre-banner-img,
+.comic-cover-img,
+.panel-art,
+.cast-chip img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.panel-art {
+  filter: contrast(1.18) saturate(1.04) brightness(0.98);
+}
+
+.recap-bar {
+  background: linear-gradient(90deg, #071636, #0b2252);
+  border-bottom: 1px solid var(--border-blue);
+  padding: 10px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.recap-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--blue-glow);
+  text-transform: uppercase;
+}
+
+.recap-toggle-btn {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid var(--blue-glow);
+  color: #e0f2fe;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recap-toggle-btn:hover {
+  background: var(--blue-primary);
+  color: #fff;
+}
+
+.recap-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.recap-card {
+  background: rgba(4, 11, 26, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+
+.recap-card strong {
+  display: block;
+  color: #38bdf8;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
